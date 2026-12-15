@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spanish Vocabulary Study Guide</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #20304a;
+            --muted: #64748b;
+            --paper: #fffdf8;
+            --blue: #3867d6;
+            --blue-light: #edf3ff;
+            --green: #18794e;
+            --red: #b42318;
+            --line: #e6eaf0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 28px 16px 48px;
+            background: #f3f6fb;
+            color: var(--ink);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        main {
+            width: min(720px, 100%);
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: clamp(1.7rem, 5vw, 2.4rem);
+        }
+
+        .intro {
+            margin: 0 0 24px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .panel {
+            padding: 20px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: white;
+            box-shadow: 0 8px 26px rgb(32 48 74 / 7%);
+        }
+
+        .tabs,
+        .controls,
+        .quiz-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        button,
+        select,
+        input {
+            font: inherit;
+        }
+
+        button,
+        select {
+            min-height: 42px;
+            padding: 9px 14px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: white;
+            color: var(--ink);
+            cursor: pointer;
+        }
+
+        button:hover,
+        select:hover {
+            border-color: var(--blue);
+        }
+
+        button.primary {
+            border-color: var(--blue);
+            background: var(--blue);
+            color: white;
+        }
+
+        button.active {
+            border-color: var(--blue);
+            background: var(--blue-light);
+            color: var(--blue);
+            font-weight: 700;
+        }
+
+        .tabs {
+            margin-bottom: 18px;
+        }
+
+        .meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .card {
+            display: grid;
+            min-height: 230px;
+            place-items: center;
+            margin: 14px 0;
+            padding: 24px;
+            border: 2px dashed #cbd7ee;
+            border-radius: 16px;
+            background: var(--paper);
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .card-content {
+            width: 100%;
+        }
+
+        .label {
+            margin-bottom: 12px;
+            color: var(--muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .word {
+            font-size: clamp(1.8rem, 7vw, 2.8rem);
+            font-weight: 750;
+            overflow-wrap: anywhere;
+        }
+
+        .translation {
+            margin-top: 12px;
+            color: var(--blue);
+            font-size: clamp(1.2rem, 5vw, 1.7rem);
+            font-weight: 650;
+        }
+
+        .note {
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .controls {
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .progress-wrap {
+            margin-top: 18px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 7px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        progress {
+            width: 100%;
+            height: 10px;
+            accent-color: var(--blue);
+        }
+
+        .quiz-area {
+            margin-top: 18px;
+        }
+
+        .quiz-prompt {
+            margin: 10px 0 16px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .quiz-area input {
+            width: 100%;
+            min-height: 48px;
+            margin-bottom: 10px;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .feedback {
+            min-height: 28px;
+            margin-top: 10px;
+            font-weight: 650;
+        }
+
+        .feedback.correct {
+            color: var(--green);
+        }
+
+        .feedback.incorrect {
+            color: var(--red);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .small-note {
+            margin-top: 16px;
+            color: var(--muted);
+            font-size: 0.88rem;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Spanish Vocabulary</h1>
+        <p class="intro">
+            Study with flashcards or practice typing the English meaning.
+            The words follow the order in your notes.
+        </p>
+
+        <section class="panel" aria-label="Vocabulary study guide">
+            <div class="tabs">
+                <button id="flashcardTab" class="active" type="button">Flashcards</button>
+                <button id="quizTab" type="button">Typing quiz</button>
+                <select id="direction" aria-label="Card direction">
+                    <option value="es-en">Spanish → English</option>
+                    <option value="en-es">English → Spanish</option>
+                </select>
+            </div>
+
+            <div id="flashcardMode">
+                <div class="meta">
+                    <span id="cardNumber"></span>
+                    <span id="knownCount"></span>
+                </div>
+
+                <div id="card" class="card" role="button" tabindex="0" aria-label="Show translation">
+                    <div class="card-content">
+                        <div id="cardLabel" class="label"></div>
+                        <div id="cardFront" class="word"></div>
+                        <div id="cardBack" class="translation hidden"></div>
+                        <div id="cardNote" class="note hidden"></div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button id="previousButton" type="button">← Previous</button>
+                    <button id="knownButton" type="button">Mark as known ✓</button>
+                    <button id="nextButton" class="primary" type="button">Next →</button>
+                </div>
+
+                <div class="progress-wrap">
+                    <div class="progress-label">
+                        <span>Marked known</span>
+                        <span id="progressText">0 of 33</span>
+                    </div>
+                    <progress id="progressBar" value="0" max="33"></progress>
+                </div>
+            </div>
+
+            <div id="quizMode" class="quiz-area hidden">
+                <div class="meta">
+                    <span id="quizNumber"></span>
+                    <span>Type the translation, then check your answer.</span>
+                </div>
+                <div id="quizPrompt" class="quiz-prompt"></div>
+                <form id="quizForm">
+                    <input id="answerInput" type="text" autocomplete="off" placeholder="Your answer">
+                    <div class="quiz-controls">
+                        <button class="primary" type="submit">Check answer</button>
+                        <button id="showAnswerButton" type="button">Show answer</button>
+                        <button id="nextQuizButton" type="button">Next →</button>
+                    </div>
+                </form>
+                <div id="feedback" class="feedback" aria-live="polite"></div>
+            </div>
+
+            <p class="small-note">
+                Tip: Say each answer out loud before flipping the card. The handwriting
+                appears to say <em>dolor</em> (“pain”), but that word is marked uncertain.
+                <em>Candela</em> can mean “candle” or “flame,” depending on context.
+            </p>
+        </section>
+    </main>
+
+    <script>
+        const words = [
+            { es: "concierto", en: ["concert"] },
+            { es: "enamorarse", en: ["to fall in love", "fall in love"] },
+            { es: "medir", en: ["to measure", "measure"] },
+            { es: "el laberinto de maíz", en: ["corn maze", "maze of corn"] },
+            { es: "disfrazarse", en: ["to dress up", "dress up", "to wear a costume"] },
+            { es: "dulces", en: ["candy", "sweets"] },
+            { es: "finca de calabazas", en: ["pumpkin patch", "pumpkin farm"] },
+            { es: "tallar", en: ["to carve", "carve"] },
+            { es: "embrujada", en: ["haunted"] },
+            { es: "cicatriz", en: ["scar"] },
+            { es: "matar", en: ["to kill", "kill"] },
+            { es: "golpear", en: ["to hit", "hit", "to strike", "strike"] },
+            { es: "dolor", en: ["pain"], note: "Uncertain handwriting: this may say “dolor.”" },
+            { es: "difunto", en: ["deceased", "dead person", "deceased person"] },
+            { es: "candela", en: ["candle", "flame"], note: "Meaning depends on context." },
+            { es: "personajes", en: ["characters"] },
+            { es: "escaleras", en: ["stairs", "staircase"] },
+            { es: "techo", en: ["ceiling", "roof"], note: "Can mean ceiling or roof, depending on context." },
+            { es: "pared", en: ["wall"] },
+            { es: "inodoro", en: ["toilet"] },
+            { es: "carpeta", en: ["folder"] },
+            { es: "llave", en: ["key"] },
+            { es: "palabra clave", en: ["keyword", "key word"] },
+            { es: "fantasma", en: ["ghost"] },
+            { es: "verano", en: ["summer"] },
+            { es: "lago", en: ["lake"] },
+            { es: "tiendas", en: ["stores", "shops"] },
+            { es: "caro", en: ["expensive"] },
+            { es: "efectivo", en: ["cash"] },
+            { es: "impuestos", en: ["taxes"] },
+            { es: "revés", en: ["reverse", "backwards", "inside out"], note: "Often used in the phrase “al revés.”" },
+            { es: "lavandería", en: ["laundry", "laundromat", "laundry room"] },
+            { es: "calefacción", en: ["heating", "heat"] }
+        ];
+
+        let index = 0;
+        let isFlipped = false;
+        let quizIndex = 0;
+        const known = new Set();
+
+        const card = document.getElementById("card");
+        const direction = document.getElementById("direction");
+        const flashcardMode = document.getElementById("flashcardMode");
+        const quizMode = document.getElementById("quizMode");
+        const feedback = document.getElementById("feedback");
+
+        function clean(text) {
+            return text
+                .toLocaleLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[.,!?¿¡]/g, "")
+                .trim();
+        }
+
+        function renderCard() {
+            const item = words[index];
+            const spanishFirst = direction.value === "es-en";
+            const front = spanishFirst ? item.es : item.en[0];
+            const back = spanishFirst ? item.en[0] : item.es;
+
+            document.getElementById("cardNumber").textContent =
+                `Word ${index + 1} of ${words.length}`;
+            document.getElementById("cardFront").textContent = front;
+            document.getElementById("cardBack").textContent = back;
+            document.getElementById("cardLabel").textContent =
+                isFlipped ? "Answer" : "Try to remember";
+            document.getElementById("cardBack").classList.toggle("hidden", !isFlipped);
+            document.getElementById("cardNote").textContent = item.note || "";
+            document.getElementById("cardNote").classList.toggle(
+                "hidden",
+                !isFlipped || !item.note
+            );
+            document.getElementById("knownButton").textContent =
+                known.has(index) ? "Marked known ✓" : "Mark as known ✓";
+            document.getElementById("knownCount").textContent =
+                `${known.size} known`;
+            document.getElementById("progressText").textContent =
+                `${known.size} of ${words.length}`;
+            document.getElementById("progressBar").value = known.size;
+        }
+
+        function flipCard() {
+            isFlipped = !isFlipped;
+            renderCard();
+        }
+
+        function nextCard(step) {
+            index = (index + step + words.length) % words.length;
+            isFlipped = false;
+            renderCard();
+        }
+
+        function renderQuiz() {
+            const item = words[quizIndex];
+            const spanishFirst = direction.value === "es-en";
+            document.getElementById("quizNumber").textContent =
+                `Question ${quizIndex + 1} of ${words.length}`;
+            document.getElementById("quizPrompt").textContent =
+                spanishFirst ? item.es : item.en[0];
+            document.getElementById("answerInput").value = "";
+            feedback.textContent = "";
+            feedback.className = "feedback";
+        }
+
+        document.getElementById("flashcardTab").addEventListener("click", () => {
+            flashcardMode.classList.remove("hidden");
+            quizMode.classList.add("hidden");
+            document.getElementById("flashcardTab").classList.add("active");
+            document.getElementById("quizTab").classList.remove("active");
+        });
+
+        document.getElementById("quizTab").addEventListener("click", () => {
+            flashcardMode.classList.add("hidden");
+            quizMode.classList.remove("hidden");
+            document.getElementById("quizTab").classList.add("active");
+            document.getElementById("flashcardTab").classList.remove("active");
+            renderQuiz();
+        });
+
+        direction.addEventListener("change", () => {
+            isFlipped = false;
+            renderCard();
+            renderQuiz();
+        });
+
+        card.addEventListener("click", flipCard);
+        card.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                flipCard();
+            }
+        });
+
+        document.getElementById("previousButton").addEventListener("click", () => {
+            nextCard(-1);
+        });
+
+        document.getElementById("nextButton").addEventListener("click", () => {
+            nextCard(1);
+        });
+
+        document.getElementById("knownButton").addEventListener("click", () => {
+            if (known.has(index)) {
+                known.delete(index);
+            } else {
+                known.add(index);
+            }
+            renderCard();
+        });
+
+        document.getElementById("quizForm").addEventListener("submit", (event) => {
+            event.preventDefault();
+            const item = words[quizIndex];
+            const spanishFirst = direction.value === "es-en";
+            const accepted = spanishFirst ? item.en : [item.es];
+            const answer = clean(document.getElementById("answerInput").value);
+            const isCorrect = accepted.some((option) => clean(option) === answer);
+
+            if (isCorrect) {
+                feedback.textContent = "Correct! Nice work.";
+                feedback.className = "feedback correct";
+            } else {
+                feedback.textContent = `Not quite. Answer: ${accepted.join(" / ")}`;
+                feedback.className = "feedback incorrect";
+            }
+        });
+
+        document.getElementById("showAnswerButton").addEventListener("click", () => {
+            const item = words[quizIndex];
+            const spanishFirst = direction.value === "es-en";
+            const answer = spanishFirst ? item.en.join(" / ") : item.es;
+            feedback.textContent = `Answer: ${answer}${item.note ? ` — ${item.note}` : ""}`;
+            feedback.className = "feedback";
+        });
+
+        document.getElementById("nextQuizButton").addEventListener("click", () => {
+            quizIndex = (quizIndex + 1) % words.length;
+            renderQuiz();
+        });
+
+        renderCard();
+        renderQuiz();
+    </script>
+</body>
+</html>
